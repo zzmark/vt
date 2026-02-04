@@ -97,7 +97,7 @@ function parseArgs() {
     }
     
     // Treat as FTL file if it doesn't start with --
-    if (!arg.startsWith('--')) {
+    if (!arg.startsWith('--') && !config.ftlFile) {
       config.ftlFile = arg;
     }
   }
