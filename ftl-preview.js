@@ -210,13 +210,15 @@ async function renderFtl(ftlPath, endpoint, auth) {
 
 // Notify SSE clients
 function notifyClients() {
-  sseClients.forEach(client => {
+  // Iterate backwards to safely remove disconnected clients
+  for (let i = sseClients.length - 1; i >= 0; i--) {
     try {
-      client.write(`data: reload\n\n`);
+      sseClients[i].write(`data: reload\n\n`);
     } catch (error) {
-      // Client disconnected, ignore
+      // Client disconnected, remove from array
+      sseClients.splice(i, 1);
     }
-  });
+  }
 }
 
 // Watch file for changes
@@ -270,7 +272,7 @@ ${content}
   function restoreScrollPosition() {
     const scrollY = localStorage.getItem('ftl-preview-scroll-y');
     const scrollX = localStorage.getItem('ftl-preview-scroll-x');
-    if (scrollY !== null && scrollX !== null) {
+    if (scrollY != null && scrollX != null) {
       window.scrollTo(parseInt(scrollX, 10), parseInt(scrollY, 10));
     }
   }
@@ -342,7 +344,7 @@ function createServer(port) {
     }
     
     // Main preview page
-    if (req.url === '/' || req.url === '') {
+    if (req.url === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       const html = createHtmlWrapper(cachedContent, lastError);
       res.end(html);
