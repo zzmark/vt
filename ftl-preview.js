@@ -64,7 +64,17 @@ FTL Preview Server - 单文件零依赖的 FTL 文件预览工具
       `);
       process.exit(0);
     } else if (arg === '-p' || arg === '--port') {
-      config.port = parseInt(args[++i], 10);
+      const portValue = args[++i];
+      if (!portValue) {
+        console.error('错误: -p/--port 参数需要指定端口号');
+        process.exit(1);
+      }
+      const port = parseInt(portValue, 10);
+      if (isNaN(port) || port < 1 || port > 65535) {
+        console.error('错误: 端口号必须是 1-65535 之间的数字');
+        process.exit(1);
+      }
+      config.port = port;
     }
   }
 
@@ -103,6 +113,8 @@ function watchDirectory(dir) {
     if (!fs.existsSync(dir)) return;
     
     watchedDirs.add(dir);
+    // Note: recursive option may not work on all platforms (especially Linux)
+    // For production use, consider manual recursive directory traversal
     fs.watch(dir, { recursive: true }, (eventType, filename) => {
       if (filename && filename.endsWith('.ftl')) {
         console.log(`[${new Date().toLocaleTimeString()}] 文件变动: ${filename}`);
@@ -180,7 +192,18 @@ function getClientScript() {
   
   // 显示提示信息
   const banner = document.createElement('div');
-  banner.style.cssText = 'position:fixed;bottom:10px;right:10px;background:rgba(0,0,0,0.8);color:#fff;padding:8px 12px;border-radius:4px;font-size:12px;z-index:9999;font-family:monospace;';
+  banner.style.cssText = [
+    'position: fixed',
+    'bottom: 10px',
+    'right: 10px',
+    'background: rgba(0,0,0,0.8)',
+    'color: #fff',
+    'padding: 8px 12px',
+    'border-radius: 4px',
+    'font-size: 12px',
+    'z-index: 9999',
+    'font-family: monospace'
+  ].join('; ') + ';';
   banner.textContent = 'FTL Preview - 热刷新已启用';
   document.body.appendChild(banner);
   setTimeout(() => banner.style.opacity = '0.3', 2000);
